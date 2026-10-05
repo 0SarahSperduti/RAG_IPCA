@@ -4,10 +4,7 @@ Chatbot que responde perguntas sobre o IPCA usando **apenas fontes oficiais bras
 com busca vetorial (RAG) e um modelo de linguagem rodando **na própria máquina**.
 Nenhum dado sai do computador e nenhuma API de IA paga é usada.
 
-"""
-Chatbot RAG sobre o IPCA 
-
-Arquitetura (RAG clássico, 100% local — nenhum serviço de IA na nuvem):
+Arquitetura (RAG, 100% local — nenhum serviço de IA na nuvem):
 
     [ Corretor / usuário ]
         | pergunta em linguagem natural

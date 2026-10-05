@@ -4,6 +4,40 @@ Chatbot que responde perguntas sobre o IPCA usando **apenas fontes oficiais bras
 com busca vetorial (RAG) e um modelo de linguagem rodando **na própria máquina**.
 Nenhum dado sai do computador e nenhuma API de IA paga é usada.
 
+"""
+Chatbot RAG sobre o IPCA 
+
+Arquitetura (RAG clássico, 100% local — nenhum serviço de IA na nuvem):
+
+    [ Corretor / usuário ]
+        | pergunta em linguagem natural
+        v
+    [ Streamlit ] --- barra lateral: calculadora de reajuste (IPCA composto)
+        |
+        v
+    [ Retrieval ] busca vetorial por similaridade de cosseno no ChromaDB
+        |            (embeddings ONNX all-MiniLM-L6-v2, gerados na própria máquina)
+        v
+    [ Augmentation ] trechos oficiais recuperados + panorama atual do IBGE
+        |
+        v
+    [ Generation ] LLM local servido pelo Ollama
+        |
+        v
+    [ Resposta com as fontes oficiais citadas ]
+
+Fontes oficiais: IBGE (página do IPCA + API SIDRA, tabela 1737) e FGV IBRE
+(Índices de Preços, Monitor da Inflação, Boletim Macro, Expectativa de Inflação
+e IVAR — aluguéis residenciais).
+
+Módulos:
+    ipca_fontes.py  coleta e cálculos das fontes oficiais
+    ingest.py       construção do índice vetorial
+    panorama.py     série, projeções, gráficos e bloco factual do contexto
+    contexto.py     retrieval no ChromaDB e geração pelo LLM local
+    interface.py    telas do Streamlit
+    app.py          orquestração 
+
 ---
 
 ## Parte 1 — Como rodar no Windows

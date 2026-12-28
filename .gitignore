@@ -1,4 +1,4 @@
 ideias.md
 .venv
 __pycache__
-vector_db
+vector_db.pytest_cache

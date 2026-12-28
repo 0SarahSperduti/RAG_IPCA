@@ -1,0 +1,51 @@
+name: Avaliação e capturas
+
+# Roda o chatbot de verdade: coleta as fontes oficiais, sobe o Ollama com o
+# llama3.2, responde às 10 perguntas de teste e tira as capturas de tela.
+# O resultado é gravado de volta no repositório.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  avaliar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar dependências
+        run: |
+          pip install -r requirements.txt playwright
+          python -m playwright install --with-deps chromium
+      - name: Instalar o Ollama e baixar o llama3.2
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          (ollama serve > /tmp/ollama.log 2>&1 &) || true
+          sleep 5
+          ollama pull llama3.2
+          ollama list
+      - name: Ingestão (IBGE, Focus/BCB e FGV IBRE)
+        run: python ingest.py
+      - name: Avaliar as 10 perguntas
+        run: python avaliar.py --modelo llama3.2
+      - name: Capturas de tela do app
+        run: |
+          python -m streamlit run app.py --server.headless true --server.port 8501 > /tmp/streamlit.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:8501/_stcore/health && break; sleep 2; done
+          python docs/capturar_telas.py
+      - name: Logs em caso de falha
+        if: failure()
+        run: tail -n 100 /tmp/streamlit.log /tmp/ollama.log || true
+      - name: Gravar resultado no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add avaliacao/resultado.md avaliacao/resultado.json docs/capturas/*.png
+          git commit -m "Avaliação: resultado das 10 perguntas e capturas de tela" || echo "nada novo"
+          git push

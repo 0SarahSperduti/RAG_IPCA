@@ -1,5 +1,10 @@
 # Consultor de IPCA — RAG com LLM local
 
+[![Testes](https://github.com/0SarahSperduti/RAG_IPCA/actions/workflows/testes.yml/badge.svg)](https://github.com/0SarahSperduti/RAG_IPCA/actions/workflows/testes.yml)
+
+> **Projeto encerrado.** Versão final **1.0.0** (dezembro de 2026). O código fica como está,
+> com testes, avaliação das respostas e capturas de tela. Não há desenvolvimento previsto.
+
 Chatbot que responde perguntas sobre o IPCA usando **apenas fontes oficiais brasileiras**,
 com busca vetorial (RAG) e um modelo de linguagem rodando **na própria máquina**.
 Nenhum dado sai do computador e nenhuma API de IA paga é usada.
@@ -34,6 +39,99 @@ Módulos:
     contexto.py     retrieval no ChromaDB e geração pelo LLM local
     interface.py    telas do Streamlit
     app.py          orquestração 
+
+## Capturas de tela
+
+Capturas do app rodando de verdade, com os dados oficiais de 28/12/2026 e o `llama3.2`
+no Ollama. Foram tiradas pelo workflow **Avaliação e capturas** (veja abaixo).
+
+**Cenário atual e calculadora de reajuste**
+
+![Cenário atual e calculadora](docs/capturas/01-cenario-atual.png)
+
+**Cenário projetado (Focus/Banco Central)**
+
+![Cenário projetado](docs/capturas/02-cenario-projetado.png)
+
+**Chat com as fontes consultadas.** A pergunta é a nº 3 da avaliação, que o modelo
+acertou. As que ele errou estão na tabela da seção seguinte.
+
+![Chat com fontes](docs/capturas/03-chat-com-fontes.png)
+
+---
+
+## Qualidade: testes e avaliação
+
+### Testes automáticos
+
+27 testes em `tests/`, rodando a cada push no GitHub Actions (workflow **Testes**).
+Eles não precisam de internet nem de Ollama: usam o IPCA mensal de 2023 e 2024 do IBGE
+como dado fixo e um embedding de teste no lugar do modelo ONNX.
+
+| Arquivo | O que confere |
+|---|---|
+| `tests/test_calculos.py` | Acumulado composto (bate com os 4,62% de 2023 e os 4,83% de 2024 do IBGE), calculadora de reajuste, junção realizado + projetado |
+| `tests/test_ingest.py` | Chunks com sobreposição e textos gerados da série e das projeções |
+| `tests/test_rag.py` | Busca no ChromaDB, contexto com panorama e trechos numerados, chamada ao Ollama simulada |
+| `tests/test_avaliacao.py` | Gabarito das 10 perguntas e regras de correção |
+| `tests/test_embedding_real.py` | Embedding ONNX padrão do ChromaDB (é pulado sem internet) |
+
+```powershell
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+### Avaliação com 10 perguntas
+
+`avaliacao/perguntas.py` tem 10 perguntas de teste: 6 de números (IPCA do mês, do ano,
+de 12 meses, de 2024, reajuste de um aluguel de R$ 2.500,00 e projeção Focus), 3 de
+conceito (acumulado composto, Lei 8.245/91 e quem divulga o IPCA) e 1 fora do escopo
+(cotação do dólar), que o chatbot precisa recusar. A resposta esperada é calculada dos
+mesmos dados oficiais que o chatbot usa, então o gabarito acompanha cada novo IPCA.
+
+`avaliar.py` roda o caminho completo do chatbot para cada pergunta e confere duas coisas:
+se a busca trouxe o documento certo e se a resposta tem o número ou as palavras-chave
+esperadas.
+
+```powershell
+python ingest.py
+python avaliar.py              # com o LLM local
+python avaliar.py --sem-llm    # só a busca, sem Ollama
+```
+
+**Último resultado** (28/12/2026, `llama3.2`, IPCA até novembro de 2026, Focus de 24/12/2026):
+**8 de 10 respostas corretas** e **3 de 7 buscas** trouxeram o documento esperado.
+A tabela completa está em [`avaliacao/resultado.md`](avaliacao/resultado.md).
+
+| # | Pergunta | Esperado | Resultado |
+|---|---|---|---|
+| 1 | Variação mensal mais recente | 0,36% (nov/2026) | ✅ |
+| 2 | Acumulado em 12 meses | 4,82% | ✅ |
+| 3 | Acumulado no ano | 4,47% | ✅ |
+| 4 | IPCA acumulado de 2024 | 4,83% | ❌ respondeu 4,68% |
+| 5 | Aluguel de R$ 2.500,00 reajustado em 12 meses | R$ 2.620,41 | ❌ respondeu R$ 2.609,50 (conta errada) |
+| 6 | Projeção Focus para 2027 | 5,38% | ✅ |
+| 7 | Posso somar as variações mensais? | Não, é composto | ✅ |
+| 8 | Frequência do reajuste pela lei | Anual, Lei 8.245/91 | ✅ |
+| 9 | Quem divulga o IPCA | IBGE | ✅ |
+| 10 | Cotação do dólar (fora do escopo) | Recusar | ✅ |
+
+O que a avaliação mostrou:
+
+- **O número do momento sai certo** porque entra pelo panorama, não pela busca.
+- **A busca erra o mês.** Os documentos mensais são quase iguais, então "IPCA de 2024"
+  trouxe novembro de 2024 e não dezembro. Daí o erro da pergunta 4.
+- **O modelo erra contas.** Na pergunta 5 ele tinha o percentual certo e errou a
+  multiplicação. A calculadora da barra lateral faz essa conta sem o LLM e acerta.
+- **O resultado varia entre execuções.** Numa rodada anterior o mesmo modelo acertou 7 de 10.
+- A correção é automática por número e palavra-chave. Nas perguntas de conceito, vale
+  ler a resposta inteira em `avaliacao/resultado.md`.
+- No GitHub Actions, as páginas do IBGE e da FGV IBRE recusaram a conexão, então a
+  avaliação usou só a série do SIDRA e as projeções do Focus.
+
+O workflow **Avaliação e capturas** (rodado à mão em Actions) instala o Ollama, baixa o
+`llama3.2`, faz a ingestão, roda a avaliação, tira as capturas com o Playwright e grava
+tudo no repositório.
 
 ---
 
@@ -160,7 +258,12 @@ python -m streamlit run app.py
 | `app.py` | O aplicativo: gráficos, calculadora e chatbot. **É este que você roda.** |
 | `ingest.py` | Coleta as fontes e constrói o índice vetorial |
 | `ipca_fontes.py` | Acesso às APIs oficiais e cálculo do reajuste composto |
-| `requirements.txt` | Lista de bibliotecas |
+| `contexto.py`, `panorama.py`, `interface.py` | Busca e geração, panorama atual e telas do Streamlit |
+| `avaliar.py` | Avaliação com as 10 perguntas de teste |
+| `avaliacao/` | Perguntas, regras de correção e último resultado |
+| `tests/` | Testes automáticos (pytest) |
+| `docs/` | Capturas de tela e o script que as tira |
+| `requirements.txt` | Lista de bibliotecas (`requirements-dev.txt` inclui o pytest) |
 | `README.md` | Este arquivo |
 | `vector_db/` | O índice vetorial, gerado pelo `ingest.py` |
 

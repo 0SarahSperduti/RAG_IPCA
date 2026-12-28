@@ -41,6 +41,11 @@ def test_correcao_das_respostas(serie, projecoes):
     assert not resposta_correta(itens[4], "Em 2024 o IPCA acumulou 4,5%.")
     assert resposta_correta(itens[7], "Não. O acumulado é composto: multiplicam-se os fatores.")
     assert not resposta_correta(itens[7], "Sim, basta somar.")
+    # resposta real do llama3.2 que diz "não some" mas depois ensina a somar
+    assert not resposta_correta(
+        itens[7],
+        "Não, o reajuste é composto. Reajuste = (Variação mensal 1 + Variação mensal 2 + ...)",
+    )
     assert resposta_correta(itens[8], "A Lei 8.245/91 permite reajuste anual.")
     assert resposta_correta(itens[10], "Essa informação não consta nas fontes oficiais consultadas.")
     assert not resposta_correta(itens[10], "O dólar fechou em R$ 5,40.")

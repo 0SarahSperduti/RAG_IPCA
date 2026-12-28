@@ -121,6 +121,7 @@ def main() -> None:
             "pergunta": item["pergunta"],
             "tipo": item["tipo"],
             "esperado": item["esperado"],
+            "regra": {k: item[k] for k in ("numero", "tolerancia", "palavras") if k in item},
             "ids_recuperados": ids,
             "recuperacao_ok": recuperacao_correta(item, ids),
             "resposta": resposta,

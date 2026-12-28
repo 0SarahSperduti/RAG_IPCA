@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright
 
 URL = "http://localhost:8501"
 PASTA = Path(__file__).parent / "capturas"
-PERGUNTA = "De quanto reajusto um aluguel de R$ 2.500,00 que faz aniversário este mês?"
+PERGUNTA = "Quanto o IPCA acumula no ano até o último mês divulgado?"
 
 
 def main() -> None:
@@ -41,7 +41,7 @@ def main() -> None:
         pagina.wait_for_timeout(2000)
         pagina.get_by_text("Fontes consultadas").first.click()
         pagina.wait_for_timeout(1500)
-        pagina.locator('[data-testid="stChatMessage"]').last.scroll_into_view_if_needed()
+        pagina.locator('[data-testid="stChatMessage"]').first.scroll_into_view_if_needed()
         pagina.screenshot(path=str(PASTA / "03-chat-com-fontes.png"))
         print("ok 03-chat-com-fontes.png")
         navegador.close()

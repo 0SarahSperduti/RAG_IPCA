@@ -126,7 +126,9 @@ def gabarito(serie: list[dict], projecoes: dict) -> list[dict]:
             "pergunta": "Para reajustar um aluguel, posso somar as variações mensais do IPCA?",
             "tipo": "conceito",
             "esperado": "Não. O acumulado é composto: multiplicam-se os fatores (1 + i/100) de cada mês.",
-            "palavras": [["compost"], ["multiplic", "não se soma", "nunca se soma", "não deve somar", "não pode somar", "não somar"]],
+            # exige a ideia de multiplicar fatores: dizer só "não some" deixa passar
+            # respostas que depois ensinam a somar os percentuais
+            "palavras": [["compost"], ["multiplic", "fator", "fatores", "produto"]],
             "docs_esperados": ["sidra-resumo-reajuste"],
         },
         {

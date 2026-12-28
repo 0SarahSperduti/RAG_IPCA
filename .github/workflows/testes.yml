@@ -19,3 +19,8 @@ jobs:
         run: pip install -r requirements-dev.txt
       - name: Rodar os testes (sem rede e sem Ollama)
         run: python -m pytest -v
+      - name: Auditoria de vulnerabilidades das dependências
+        run: |
+          pip install pip-audit==2.10.1
+          pip-audit -r requirements-dev.txt -f json -o auditoria.json || true
+          python scripts/auditoria_dependencias.py auditoria.json

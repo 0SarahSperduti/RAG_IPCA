@@ -1,4 +1,6 @@
 ideias.md
 .venv
 __pycache__
-vector_db.pytest_cache
+vector_db
+.pytest_cache
+auditoria.json

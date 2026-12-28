@@ -1,0 +1,75 @@
+# Exceções da auditoria de dependências (pip-audit, workflow "Testes").
+# Só entram aqui alertas SEM versão corrigida publicada, depois de conferir no código
+# que o uso afetado não acontece neste projeto. O script scripts/auditoria_dependencias.py
+# reprova a CI sozinho quando a correção sair ou quando o alerta sumir da auditoria.
+#
+# Conferido em 28/12/2026 com chromadb 1.5.9, orjson 3.13.0 e pillow 13.0.0.
+
+# ---------------------------------------------------------------- chromadb (servidor HTTP)
+
+[[excecao]]
+id = "PYSEC-2026-311"
+pacote = "chromadb"
+motivo = "Execução de código sem autenticação no SERVIDOR HTTP do Chroma: o endpoint /api/v2/tenants/{tenant}/databases/{db}/collections aceita um repositório de modelo com trust_remote_code=true (CVE-2026-45829). Nenhuma versão do chromadb tem correção; versões anteriores à 1.0.0 têm as falhas PYSEC-2026-3813/3814 e são incompatíveis com o embedding ONNX usado."
+por_que_nao_afeta = "O projeto não sobe servidor Chroma nem usa cliente HTTP: ingest.py e contexto.py usam só chromadb.PersistentClient (banco embutido em arquivo, via bindings Rust no próprio processo) e os testes usam chromadb.EphemeralClient. Não há HttpClient, 'chroma run', uvicorn/FastAPI do Chroma nem trust_remote_code no código (conferido com grep); o único servidor exposto é o Streamlit, que não repassa nada para a API /api/v2 do Chroma."
+como_resolver = "Atualizar o chromadb para a primeira versão corrigida e remover esta exceção; a CI reprova sozinha quando a correção for publicada."
+
+[[excecao]]
+id = "PYSEC-2026-3813"
+pacote = "chromadb"
+motivo = "Falta de checagem de autorização no SERVIDOR HTTP do Chroma: usuário autenticado lê, grava ou apaga coleções de qualquer tenant (CVE-2026-45830). Nenhuma versão do chromadb tem correção; só versões anteriores à 0.4.17 (2023, sem suporte) não têm a falha."
+por_que_nao_afeta = "A falha está na camada multi-tenant do servidor HTTP do Chroma. O projeto usa o Chroma embutido (PersistentClient em ingest.py/contexto.py, EphemeralClient nos testes), com um único usuário local e sem tenants, autenticação ou servidor Chroma; não há HttpClient no código (conferido com grep)."
+como_resolver = "Atualizar o chromadb para a primeira versão corrigida e remover esta exceção; a CI reprova sozinha quando a correção for publicada."
+
+[[excecao]]
+id = "PYSEC-2026-3814"
+pacote = "chromadb"
+motivo = "Execução de código por usuário autenticado no SERVIDOR HTTP do Chroma: o endpoint /api/v2/.../collections/{collection_id} aceita trust_remote_code=true para quem tem UPDATE_COLLECTION (CVE-2026-45833). Nenhuma versão do chromadb tem correção; só versões anteriores à 0.4.17 (2023, sem suporte) não têm a falha."
+por_que_nao_afeta = "O endpoint /api/v2 só existe quando o servidor HTTP do Chroma está rodando, e este projeto nunca o sobe: usa PersistentClient (ingest.py, contexto.py) e EphemeralClient (testes), sem HttpClient. A coleção é criada com o embedding ONNX padrão (all-MiniLM-L6-v2) e nenhum trecho do código passa trust_remote_code (conferido com grep)."
+como_resolver = "Atualizar o chromadb para a primeira versão corrigida e remover esta exceção; a CI reprova sozinha quando a correção for publicada."
+
+[[excecao]]
+id = "PYSEC-2026-3815"
+pacote = "chromadb"
+motivo = "O SimpleRBACAuthorizationProvider do servidor do Chroma confere a permissão mas não o tenant/banco/coleção a que ela se aplica (CVE-2026-45831). Nenhuma versão do chromadb tem correção; só versões anteriores à 0.5.0 não têm a falha, e essas têm a PYSEC-2026-3813/3814."
+por_que_nao_afeta = "O provedor de autorização RBAC só é usado pelo servidor HTTP do Chroma com autenticação configurada. O projeto não sobe servidor Chroma, não configura Settings de autenticação/autorização e usa só o banco embutido (PersistentClient/EphemeralClient), conferido com grep."
+como_resolver = "Atualizar o chromadb para a primeira versão corrigida e remover esta exceção; a CI reprova sozinha quando a correção for publicada."
+
+# ---------------------------------------------------------------- orjson (dependência do chromadb)
+
+[[excecao]]
+id = "PYSEC-2026-4403"
+pacote = "orjson"
+motivo = "orjson.loads() guarda chaves de objeto JSON por hash de 64 bits e reutiliza a chave errada quando dois nomes colidem (CVE-2026-111182). Afeta orjson 2.0.10 até 3.13.0; não há versão corrigida."
+por_que_nao_afeta = "O código do projeto não importa orjson (conferido com grep). Ele entra só como dependência do chromadb, que o chama apenas no cliente HTTP (chromadb/api/base_http_client.py, fastapi.py) e no servidor FastAPI, caminhos que o projeto não usa. Rodando PersistentClient com criação de coleção, add, query e reabertura do banco sob sys.setprofile, nenhuma função do orjson foi chamada."
+como_resolver = "Atualizar o orjson para a primeira versão corrigida e remover esta exceção; a CI reprova sozinha quando a correção for publicada."
+
+[[excecao]]
+id = "PYSEC-2026-4404"
+pacote = "orjson"
+motivo = "orjson.dumps() no formato compacto pode escrever números além do espaço reservado ao serializar listas/tuplas com strings (CVE-2026-111186). Afeta orjson 3.12.0 e 3.13.0; não há versão corrigida e as anteriores têm a PYSEC-2026-4403."
+por_que_nao_afeta = "O código do projeto não chama orjson.dumps (não importa orjson; conferido com grep). No chromadb, orjson.dumps só é usado para serializar requisições do cliente HTTP (chromadb/api/fastapi.py), que o projeto não usa: ele roda o banco embutido (PersistentClient/EphemeralClient). Um rastreamento com sys.setprofile do fluxo criar/add/query/reabrir não registrou nenhuma chamada ao orjson."
+como_resolver = "Atualizar o orjson para a primeira versão corrigida e remover esta exceção; a CI reprova sozinha quando a correção for publicada."
+
+[[excecao]]
+id = "PYSEC-2026-4405"
+pacote = "orjson"
+motivo = "orjson.loads() lê o endereço de um memoryview sem checar se ele já foi liberado (uso após liberação) (CVE-2026-111189). Afeta orjson 3.5.0 até 3.13.0; não há versão corrigida e as anteriores têm a PYSEC-2026-4403."
+por_que_nao_afeta = "Só ocorre se a aplicação passar um memoryview liberado para orjson.loads. O projeto não importa orjson (conferido com grep), e o chromadb só chama orjson.loads ao decodificar respostas do cliente HTTP, caminho não usado aqui (banco embutido via PersistentClient/EphemeralClient; nenhuma chamada ao orjson no rastreamento com sys.setprofile)."
+como_resolver = "Atualizar o orjson para a primeira versão corrigida e remover esta exceção; a CI reprova sozinha quando a correção for publicada."
+
+[[excecao]]
+id = "PYSEC-2026-4406"
+pacote = "orjson"
+motivo = "orjson.dumps() no formato compacto pode escrever ']' além do fim do buffer ao serializar arrays aninhados (CVE-2026-120506). Afeta orjson 3.10.6 até 3.13.0; não há versão corrigida e as anteriores têm a PYSEC-2026-4403."
+por_que_nao_afeta = "O código do projeto não chama orjson.dumps (não importa orjson; conferido com grep). O chromadb só usa orjson.dumps no cliente HTTP (chromadb/api/fastapi.py) e no servidor FastAPI, que o projeto não usa; o banco é embutido (PersistentClient/EphemeralClient) e o rastreamento com sys.setprofile não registrou chamadas ao orjson."
+como_resolver = "Atualizar o orjson para a primeira versão corrigida e remover esta exceção; a CI reprova sozinha quando a correção for publicada."
+
+# ---------------------------------------------------------------- pillow (dependência do streamlit)
+
+[[excecao]]
+id = "CVE-2026-137940"
+pacote = "pillow"
+motivo = "Falha no ImageMath do Pillow (divisão/resto de INT32_MIN por -1 derruba o processo). Nenhuma versão do Pillow tem correção; versões anteriores têm esta e outras falhas."
+por_que_nao_afeta = "O código não usa PIL.ImageMath nem importa PIL (conferido com grep), e não recebe imagens do usuário (não há st.file_uploader, st.camera_input nem st.image). O Pillow entra só como dependência do Streamlit, que também não usa ImageMath (grep em site-packages fora do próprio PIL não encontra ImageMath)."
+como_resolver = "Atualizar o Pillow para a primeira versão corrigida e remover esta exceção; a CI reprova sozinha quando a correção for publicada."

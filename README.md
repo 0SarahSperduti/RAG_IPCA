@@ -135,6 +135,15 @@ tudo no repositório.
 
 ---
 
+## Segurança
+
+O workflow **Testes** também roda a auditoria de vulnerabilidades das dependências
+(`pip-audit`). Qualquer falha conhecida reprova a CI; as únicas exceções são alertas sem
+versão corrigida no `chromadb` (servidor HTTP, que o projeto não usa), no `orjson` e no
+`pillow` (dependências indiretas que o código não chama). Detalhes em [SECURITY.md](SECURITY.md).
+
+---
+
 ## Parte 1 — Como rodar no Windows
 
 ### 1. Instalar o Python

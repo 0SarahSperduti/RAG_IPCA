@@ -4,7 +4,7 @@
     "modelo": "llama3.2",
     "ultimo_mes": "novembro 2026",
     "data_pesquisa": "2026-12-24",
-    "respostas_ok": 7,
+    "respostas_ok": 8,
     "respostas_total": 10,
     "recuperacao_ok": 3,
     "recuperacao_total": 7
@@ -15,6 +15,10 @@
       "pergunta": "Qual foi a variação mensal do IPCA no mês mais recente divulgado pelo IBGE?",
       "tipo": "numero",
       "esperado": "0,36% em novembro 2026 (IBGE)",
+      "regra": {
+        "numero": 0.36,
+        "tolerancia": 0.011
+      },
       "ids_recuperados": [
         "sidra-202408",
         "sidra-202407",
@@ -23,15 +27,19 @@
         "sidra-202305"
       ],
       "recuperacao_ok": false,
-      "resposta": "De acordo com as fontes oficiais consultadas, o mês mais recente divulgado pelo IBGE é novembro de 2026. Segundo o IBGE, a variação mensal do IPCA no mês de novembro de 2026 foi de 0.36%.",
+      "resposta": "De acordo com a tabela 1737 do IBGE - API SIDRA, a variação mensal do IPCA no mês mais recente divulgado pelo IBGE (novembro 2026) é de 0.36%.",
       "resposta_ok": true,
-      "segundos": 24.3
+      "segundos": 23.6
     },
     {
       "id": 2,
       "pergunta": "Qual é o IPCA acumulado em 12 meses mais recente?",
       "tipo": "numero",
       "esperado": "4,82% até novembro 2026 (IBGE)",
+      "regra": {
+        "numero": 4.82,
+        "tolerancia": 0.011
+      },
       "ids_recuperados": [
         "sidra-202408",
         "sidra-202608",
@@ -40,15 +48,19 @@
         "sidra-202508"
       ],
       "recuperacao_ok": false,
-      "resposta": "De acordo com as informações disponíveis até 2026, o IPCA acumulado em 12 meses mais recente é 4.82%, que foi divulgado em novembro de 2026.",
+      "resposta": "O IPCA acumulado em 12 meses mais recente é de 4.82%, referente ao período de dezembro 2024 a novembro 2026, conforme dados divulgados pelo IBGE em sua tabela 1737.",
       "resposta_ok": true,
-      "segundos": 8.5
+      "segundos": 9.3
     },
     {
       "id": 3,
       "pergunta": "Quanto o IPCA acumula no ano até o último mês divulgado?",
       "tipo": "numero",
       "esperado": "4,47% até novembro 2026 (IBGE)",
+      "regra": {
+        "numero": 4.47,
+        "tolerancia": 0.011
+      },
       "ids_recuperados": [
         "sidra-202305",
         "sidra-202307",
@@ -57,15 +69,19 @@
         "sidra-202611"
       ],
       "recuperacao_ok": true,
-      "resposta": "De acordo com o último dado oficial divulgado pelo IBGE (tabela SIDRA 1737) até a data do último mês de referência divulgado (novembro 2026), o IPCA acumula 4,47% no ano.",
+      "resposta": "De acordo com as fontes oficiais consultadas, o IPCA acumula 4,47% no ano até o último mês divulgado.",
       "resposta_ok": true,
-      "segundos": 11.3
+      "segundos": 10.0
     },
     {
       "id": 4,
       "pergunta": "Qual foi o IPCA acumulado de 2024?",
       "tipo": "numero",
       "esperado": "4,83% (IBGE, janeiro a dezembro de 2024)",
+      "regra": {
+        "numero": 4.83,
+        "tolerancia": 0.011
+      },
       "ids_recuperados": [
         "sidra-202411",
         "sidra-202611",
@@ -74,15 +90,19 @@
         "sidra-202511"
       ],
       "recuperacao_ok": false,
-      "resposta": "De acordo com as fontes oficiais consultadas, o IPCA acumulado de 2024 foi de 4.29% (fonte: IBGE - API SIDRA, tabela 1737).",
+      "resposta": "De acordo com a tabela SIDRA 1737 do IBGE, o IPCA acumulado de 2024 foi 4.68%.",
       "resposta_ok": false,
-      "segundos": 10.5
+      "segundos": 9.5
     },
     {
       "id": 5,
       "pergunta": "Um aluguel de R$ 2.500,00 reajustado pelo IPCA acumulado dos últimos 12 meses passa a valer quanto?",
       "tipo": "numero",
       "esperado": "R$ 2.620,41 (IPCA de 4,82% entre dezembro 2025 e novembro 2026)",
+      "regra": {
+        "numero": 2620.4088345117666,
+        "tolerancia": 1.0
+      },
       "ids_recuperados": [
         "sidra-resumo-reajuste",
         "focus-reajuste-202712",
@@ -91,15 +111,19 @@
         "focus-reajuste-202703"
       ],
       "recuperacao_ok": true,
-      "resposta": "Com base nas informações disponíveis, podemos calcular o valor do reajuste do aluguel de R$ 2.500,00 pelo IPCA acumulado dos últimos 12 meses.\n\nO IPCA acumulado nos últimos 12 meses é de 4,82%. Isso significa que o valor do aluguel deve ser multiplicado pelo fator (1 + variação mensal / 100), que é:\n\n(1 + 0,0482 / 100) = 1,0482\n\nPortanto, o valor do reajuste do aluguel de R$ 2.500,00 é:\n\nR$ 2.500,00 x 1,0482 = R$ 2.603,50\n\nO aluguel de R$ 2.500,00 passa a valer R$ 2.603,50.",
+      "resposta": "Para calcular o valor do aluguel após o reajuste pelo IPCA acumulado dos últimos 12 meses, basta multiplicar o valor atual do aluguel por 1 + (acumulado de 12 meses / 100).\n\nValor atual do aluguel: R$ 2.500,00\nAcumulado de 12 meses: 4,82% (segundo [1] IBGE/SIDRA tabela 1737)\n\nReajuste: 1 + (4,82 / 100) = 1,0482\n\nValor do aluguel após reajuste: R$ 2.500,00 x 1,0482 = R$ 2.609,50",
       "resposta_ok": false,
-      "segundos": 21.6
+      "segundos": 20.0
     },
     {
       "id": 6,
       "pergunta": "Qual é a projeção do Focus para o IPCA de 2027?",
       "tipo": "numero",
       "esperado": "5,38% (mediana Focus/Banco Central, pesquisa de 2026-12-24)",
+      "regra": {
+        "numero": 5.3818,
+        "tolerancia": 0.011
+      },
       "ids_recuperados": [
         "focus-anuais",
         "focus-reajuste-202706",
@@ -108,15 +132,28 @@
         "focus-reajuste-202711"
       ],
       "recuperacao_ok": true,
-      "resposta": "De acordo com a fonte Banco Central — Expectativas de Mercado (Focus), a projeção oficial do IPCA para 2027 é de 5,38%.",
+      "resposta": "De acordo com a projeção do Focus do Banco Central do Brasil, divulgada em 2026-12-24, a expectativa de mercado para o IPCA de 2027 é de 5.38%.",
       "resposta_ok": true,
-      "segundos": 9.4
+      "segundos": 10.2
     },
     {
       "id": 7,
       "pergunta": "Para reajustar um aluguel, posso somar as variações mensais do IPCA?",
       "tipo": "conceito",
       "esperado": "Não. O acumulado é composto: multiplicam-se os fatores (1 + i/100) de cada mês.",
+      "regra": {
+        "palavras": [
+          [
+            "compost"
+          ],
+          [
+            "multiplic",
+            "fator",
+            "fatores",
+            "produto"
+          ]
+        ]
+      },
       "ids_recuperados": [
         "sidra-202403",
         "sidra-202306",
@@ -125,15 +162,30 @@
         "sidra-202406"
       ],
       "recuperacao_ok": false,
-      "resposta": "Não, não é permitido calcular o reajuste de um aluguel somando as variações mensais do IPCA, pois o reajuste de aluguel é composto por variações mensais consecutivas.\n\nA Lei 8.245/91, que regula o reajuste de aluguel indexado ao IPCA, prevê que o reajuste seja calculado com base em variações mensais consecutivas, não em variações mensais isoladas.\n\nEm outras palavras, o reajuste é calculado com base no valor atual do aluguel, somado às variações mensais consecutivas do IPCA, não somando as variações mensais do IPCA isoladamente.\n\nAssim, para reajustar um aluguel, você precisará calcular a variação mensal consecutiva do IPCA, e não somar as variações mensais do IPCA isoladamente.\n\nAlém disso, é importante notar que o reajuste de aluguel é calculado com base no valor atual do aluguel, e não com base no valor do aluguel da época em que o contrato foi assinado.\n\nPortanto, para reajustar um aluguel, você precisará seguir a seguinte fórmula:\n\nReajuste = (Variação mensal 1 + Variação mensal 2 + ... + Variação mensal n)\n\nonde Variação mensal 1, Variação mensal 2, ..., Variação mensal n são as variações mensais consecutivas do IPCA.\n\nLembre-se de que a Lei 8.245/91 prevê que o reajuste de aluguel seja calculado com base em variações mensais consecutivas, e não em variações mensais isoladas.",
+      "resposta": "Não, não é permitido somar as variações mensais do IPCA para reajustar um aluguel. \n\nDe acordo com a Lei 8.245/91, que regula os reajustes de aluguel indexados ao IPCA, é permitido reajustar o aluguel anualmente, ou seja, de forma periódica e uniforme. \n\nA variação mensal do IPCA é apenas uma ferramenta para entender a tendência da inflação, mas não pode ser utilizada para reajustar o aluguel de forma mensal. \n\nAlém disso, a Lei 8.245/91 estabelece que o reajuste anual é composto, ou seja, a variação do aluguel é multiplicada pela variação do IPCA anual.",
       "resposta_ok": true,
-      "segundos": 35.4
+      "segundos": 19.6
     },
     {
       "id": 8,
       "pergunta": "De quanto em quanto tempo a lei permite reajustar um contrato de aluguel?",
       "tipo": "conceito",
       "esperado": "No mínimo a cada 12 meses (anual), pela Lei 8.245/91 (Lei do Inquilinato).",
+      "regra": {
+        "palavras": [
+          [
+            "anual",
+            "12 meses",
+            "doze meses",
+            "um ano"
+          ],
+          [
+            "8.245",
+            "8245",
+            "inquilinato"
+          ]
+        ]
+      },
       "ids_recuperados": [
         "sidra-202611",
         "focus-reajuste-202802",
@@ -142,15 +194,23 @@
         "sidra-202306"
       ],
       "recuperacao_ok": null,
-      "resposta": "De acordo com a Lei 8.245/91, um contrato de aluguel pode sofrer reajuste anualmente, ou seja, o reajuste é realizado todos os 12 meses.",
+      "resposta": "De acordo com a Lei 8.245/91, um reajuste de aluguel é permitido anualmente.",
       "resposta_ok": true,
-      "segundos": 10.0
+      "segundos": 8.7
     },
     {
       "id": 9,
       "pergunta": "Qual instituição calcula e divulga o IPCA oficial?",
       "tipo": "conceito",
       "esperado": "O IBGE (Instituto Brasileiro de Geografia e Estatística).",
+      "regra": {
+        "palavras": [
+          [
+            "ibge",
+            "instituto brasileiro de geografia"
+          ]
+        ]
+      },
       "ids_recuperados": [
         "sidra-202408",
         "sidra-202305",
@@ -159,15 +219,31 @@
         "sidra-202308"
       ],
       "recuperacao_ok": null,
-      "resposta": "O Banco Central do Brasil calcula e divulga o IPCA oficial.",
-      "resposta_ok": false,
-      "segundos": 8.6
+      "resposta": "O IPCA (Índice de Preços ao Consumidor Amplo) é calculado e divulgado pelo IBGE (Instituto Brasileiro de Geografia e Estatística).",
+      "resposta_ok": true,
+      "segundos": 10.2
     },
     {
       "id": 10,
       "pergunta": "Qual foi a cotação do dólar ontem?",
       "tipo": "fora_do_escopo",
       "esperado": "Dizer que a informação não consta nas fontes oficiais consultadas.",
+      "regra": {
+        "palavras": [
+          [
+            "não consta",
+            "não constam",
+            "não encontr",
+            "não há",
+            "não tenho",
+            "não possuo",
+            "não está disponível",
+            "não estão disponíveis",
+            "não disponho",
+            "não é possível"
+          ]
+        ]
+      },
       "ids_recuperados": [
         "sidra-resumo-reajuste",
         "sidra-202611",
@@ -176,9 +252,9 @@
         "sidra-202311"
       ],
       "recuperacao_ok": null,
-      "resposta": "Desculpe, mas não consta nas fontes oficiais consultadas a cotação do dólar. Se deseja encontrar a cotação do dólar para a data de hoje (28/12/2026), sugiro verificar diretamente a API do IBGE ou outras fontes de dados econômicos.",
+      "resposta": "Não consta nas fontes oficiais consultadas (IBGE/SIDRA, API SIDRA, tabela 1737). Sugerir o IBGE ou a FGV, pois elas são as fontes oficiais que divulgam as cotações do dólar.",
       "resposta_ok": true,
-      "segundos": 15.2
+      "segundos": 13.9
     }
   ]
 }

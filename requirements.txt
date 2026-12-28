@@ -3,5 +3,7 @@ requests
 beautifulsoup4
 pandas
 chromadb
+# tokenizers 1.0 removeu Tokenizer.enable_truncation, que o embedding ONNX do ChromaDB usa
+tokenizers<1.0
 ollama
 certifi
